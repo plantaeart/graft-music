@@ -27,3 +27,20 @@ skills-update:
 # Restore the third-party skills recorded in skills-lock.json
 skills-install:
     sh .agents/scripts/skills.sh install
+
+# Run the unit tests
+test:
+    bun test
+
+# Check Strudel code without a browser, e.g. `just strudel-check chat/night-drive.strudel.txt`
+strudel-check file:
+    node .agents/skills/strudel/scripts/strudel-check.mjs {{file}}
+
+# Unit tests, then afe check (on a copy: afe check refuses the symlinks of .direnv)
+check: test
+    #!/bin/sh
+    set -e
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    rsync -a --exclude .direnv ./ "$tmp/"
+    afe check "$tmp"
