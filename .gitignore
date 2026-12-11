@@ -5,3 +5,4 @@ __pycache__/
 .ruff_cache/
 .afe-builds/
 .afe/
+node_modules/
