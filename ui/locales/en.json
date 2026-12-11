@@ -1,1 +1,32 @@
-{}
+{
+  "music": {
+    "player": {
+      "play": "Play",
+      "stop": "Stop",
+      "fromAssistant": "Code from the assistant",
+      "speed": "Speed",
+      "source": "Sounds",
+      "sourceSynths": "Synths only (offline)",
+      "sourceBundled": "Small drum kit (offline)",
+      "sourceCdn": "Full library (online)",
+      "onlineNotice": "The full sound library is downloaded from the internet the first time a sound is used.",
+      "code": "Code",
+      "download": "Download WAV",
+      "downloadHint": "Renders {cycles, plural, one {# cycle} other {# cycles}} at the track's own speed",
+      "invalid": "This track has no playable code."
+    },
+    "library": {
+      "empty": "No tracks yet. Ask the assistant to make some music.",
+      "refresh": "Refresh",
+      "play": "Play",
+      "stop": "Stop",
+      "remix": "Remix",
+      "badFile": "This file is not a playable track."
+    },
+    "nowPlaying": {
+      "label": "Music",
+      "idle": "Nothing playing",
+      "stop": "Stop"
+    }
+  }
+}

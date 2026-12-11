@@ -1,1 +1,32 @@
-{}
+{
+  "music": {
+    "player": {
+      "play": "Lire",
+      "stop": "Arrêter",
+      "fromAssistant": "Code écrit par l'assistant",
+      "speed": "Vitesse",
+      "source": "Sons",
+      "sourceSynths": "Synthés seulement (hors ligne)",
+      "sourceBundled": "Petit kit de batterie (hors ligne)",
+      "sourceCdn": "Bibliothèque complète (en ligne)",
+      "onlineNotice": "La bibliothèque complète de sons est téléchargée depuis internet la première fois qu'un son est utilisé.",
+      "code": "Code",
+      "download": "Télécharger en WAV",
+      "downloadHint": "Génère {cycles, plural, one {# cycle} other {# cycles}} à la vitesse du morceau",
+      "invalid": "Ce morceau n'a pas de code jouable."
+    },
+    "library": {
+      "empty": "Aucun morceau pour l'instant. Demandez à l'assistant de créer de la musique.",
+      "refresh": "Actualiser",
+      "play": "Lire",
+      "stop": "Arrêter",
+      "remix": "Remixer",
+      "badFile": "Ce fichier n'est pas un morceau jouable."
+    },
+    "nowPlaying": {
+      "label": "Musique",
+      "idle": "Rien en lecture",
+      "stop": "Arrêter"
+    }
+  }
+}

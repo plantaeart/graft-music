@@ -34,3 +34,25 @@ include: []
 #     chat-data-show: render-form # shown in replies with an afe:render block
 # Installed as an add-on (not the default Graft), only `modules:` and `description:` count; the other keys are ignored with a warning.
 # npm packages for the components: add package.json and commit its bun.lock (installed with scripts off; all files must stay inside this folder).
+
+modules:
+  - id: player
+    label: { en: Music player, fr: Lecteur de musique }
+    icon: volume-2
+    description: { en: "Play the music the assistant writes, right in the chat", fr: "Écoutez la musique écrite par l'assistant, directement dans la conversation" }
+    chat-data-show: player
+  - id: library
+    label: { en: Music library, fr: Bibliothèque musicale }
+    icon: library
+    description: { en: "Every track the assistant saved, with play and remix", fr: "Tous les morceaux enregistrés par l'assistant, à lire ou remixer" }
+    sidebar: library
+  - id: studio
+    label: { en: Chat tracks, fr: Morceaux de la conversation }
+    icon: file-music
+    description: { en: "The tracks of the open chat", fr: "Les morceaux de la conversation ouverte" }
+    toolbar: studio
+  - id: now-playing
+    label: { en: Now playing, fr: En lecture }
+    icon: volume-2
+    description: { en: "Shows what is playing and stops it", fr: "Affiche le morceau en lecture et permet de l'arrêter" }
+    chat-info: now-playing
