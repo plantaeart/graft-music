@@ -1,5 +1,20 @@
 import { expect, test } from 'bun:test';
-import { checkCode } from '../.agents/skills/strudel/scripts/strudel-check.mjs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const ROOT = join(import.meta.dir, '..');
+const SCRIPT = join(ROOT, '.agents/skills/afe-strudel/scripts/strudel-check.mjs');
+
+/** The skill's checker is a command: it reads a file and prints its result as JSON (exit 1 when not ok). */
+async function checkCode(code: string): Promise<{ ok: boolean; events: number; error?: string }> {
+	const file = join(mkdtempSync(join(tmpdir(), 'strudel-check-')), 'code.js');
+	writeFileSync(file, code);
+	const proc = Bun.spawn(['node', SCRIPT, file], { cwd: ROOT, stdout: 'pipe' });
+	await proc.exited;
+	// The Strudel packages print a banner on load; the result is the last line.
+	return JSON.parse((await new Response(proc.stdout).text()).trim().split('\n').at(-1));
+}
 
 test('valid code reports events over the first cycles', async () => {
 	const r = await checkCode('stack(s("bd*4"), n("0 2 4").scale("g:minor").s("sawtooth"))');

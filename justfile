@@ -4,7 +4,7 @@ default:
 
 # Repo context for agents: environment, skills, recipes
 context:
-    sh .agents/skills/get-context/scripts/get-context.sh
+    bash .agents/skills/afe-get-context/scripts/context.sh
 
 # Check the tools this repo needs (and whether the optional Nix shell is loaded)
 setup:
@@ -34,7 +34,7 @@ test:
 
 # Check Strudel code without a browser, e.g. `just strudel-check chat/night-drive.strudel.txt`
 strudel-check file:
-    node .agents/skills/strudel/scripts/strudel-check.mjs {{file}}
+    node .agents/skills/afe-strudel/scripts/strudel-check.mjs {{file}}
 
 # Unit tests, then afe check (on a copy: afe check refuses the symlinks of .direnv)
 check: test

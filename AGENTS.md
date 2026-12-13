@@ -1,6 +1,6 @@
 # graft-music
 
-What this repo does: the agent writes music as Strudel code (patterns for beats, melodies and whole tracks), checks it, saves it as `.strudel.txt` files and shows it in a chat player where the user can play, remix and download it as WAV. See the `strudel` skill. Licensed AGPL-3.0 (Strudel's license).
+What this repo does: the agent writes music as Strudel code (patterns for beats, melodies and whole tracks), checks it, saves it as `.strudel.txt` files and shows it in a chat player where the user can play, remix and download it as WAV. See the `afe-strudel` skill. Licensed AGPL-3.0 (Strudel's license).
 
 This folder is a **Graft**: its agent part (skills, tools, `justfile` recipes) is what a chat loads; its UI part is the `afe.yaml` that Agent-For-Everyone (AFE) shows to users.
 

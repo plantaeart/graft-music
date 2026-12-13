@@ -17,7 +17,7 @@ include: []
 #     pvc: my-graft-claim # Kubernetes workers only: the existing claim (read-only, many readers) that holds a `path:` folder
 # version: 1.2.0 # shown in Settings (default: `git describe` of this folder)
 # description: One line about this Graft, shown when it is installed and listed.
-# logo: assets/logo.svg # sidebar image (svg, png, webp, jpg), relative to this folder
+logo: assets/logo.svg # sidebar image (svg, png, webp, jpg), relative to this folder
 # icon: assets/favicon.ico # browser tab icon, shown once signed in (default: logo, then the AFE icon); only the default Graft's
 # auth: none # login mode: none | accounts | oidc | ./auth/x.ts (a plugin of this folder); AFE_AUTH in the environment must equal it or be unset (in a compose deploy, `.env` is used when AFE_AUTH is set there, and AFE then refuses to start if it differs); see AFE's docs/auth.md
 # Turn AFE's own modules on or off (users can change it in Settings › Modules):
