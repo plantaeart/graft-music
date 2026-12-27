@@ -4,6 +4,12 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-27
+
+### Fixed
+
+- The `afe-graft-publish` skill's publish plan no longer ends with a push to `main` and `git reset --hard`, which could destroy uncommitted work; it only reads the branch rules
+
 ## [0.2.0] - 2026-12-27
 
 Breaking: Strudel is gone, so old `.strudel.txt` tracks no longer play.
