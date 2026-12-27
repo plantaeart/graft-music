@@ -4,6 +4,6 @@
 		"moduleResolution": "bundler",
 		"allowImportingTsExtensions": true,
 		"noEmit": true,
-		"paths": { "$afe": [".afe/afe.ts"] }
+		"paths": { "$afe": ["./.afe/afe.ts"] }
 	}
 }

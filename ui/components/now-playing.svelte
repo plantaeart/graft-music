@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { BaseButton, type AfeContext } from '$afe';
-	import { player } from '../lib/engine.ts';
+	import { player } from '../lib/audio.ts';
 
 	let { afe }: { props: Record<string, unknown>; afe: AfeContext } = $props();
 </script>
 
 <div class="row">
 	<span class:idle={!$player.playing}>
-		{$player.playing ? ($player.title ?? afe.t('music.nowPlaying.label')) : afe.t('music.nowPlaying.idle')}
+		{$player.playing ? $player.title : afe.t('music.idle')}
 	</span>
 	{#if $player.playing}
-		<BaseButton size="sm" icon="square" onclick={() => player.stop()}>{afe.t('music.nowPlaying.stop')}</BaseButton>
+		<BaseButton size="sm" icon="square" onclick={() => player.stop()}>{afe.t('music.stop')}</BaseButton>
 	{/if}
 </div>
 

@@ -1,21 +1,22 @@
 import { expect, test } from 'bun:test';
+import { emptySong } from '../ui/lib/edit.ts';
 import { createPlayer, type Backend } from '../ui/lib/player-store.ts';
 
 const fake = (failOn?: string) => {
 	const calls: string[] = [];
 	const backend: Backend = {
-		play: async (code) => {
-			calls.push(`play:${code}`);
-			if (code === failOn) throw new Error('boom');
+		play: async ({ title }) => {
+			calls.push(`play:${title}`);
+			if (title === failOn) throw new Error('boom');
 		},
 		stop: () => void calls.push('stop')
 	};
 	return { backend, calls };
 };
-const A = { id: 'a', title: 'A', code: 'A' };
-const B = { id: 'b', title: 'B', code: 'B' };
+const A = { id: 'a', title: 'A', song: emptySong('A') };
+const B = { id: 'b', title: 'B', song: emptySong('B') };
 
-test('starts idle, then plays a track', async () => {
+test('T-UNIT-049 starts idle, then plays a track', async () => {
 	const { backend } = fake();
 	const p = createPlayer(backend);
 	expect(p.get().playing).toBe(false);
