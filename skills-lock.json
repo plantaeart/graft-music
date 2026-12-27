@@ -1,8 +1,8 @@
 {
   "skills": {
     "afe-ci-check": {
-      "commit": "19f320ab24112e710316bf44a5003385d7ca31cb",
-      "computedHash": "b1367929aee2d4503ada4f6af90048e0c828b8af3253f6556bdf5f0413b919b0",
+      "commit": "402ea50a70604f226e29c2f7d67115e5ee2da3d6",
+      "computedHash": "625bddb83dad13e80fb17379be8ddbb3543c6987b1b8efb0c2b2bbeb5253bab1",
       "installMode": "copy",
       "skillPath": "skills/core/afe-ci-check/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
@@ -25,8 +25,8 @@
       "sourceType": "github"
     },
     "afe-graft-publish": {
-      "commit": "19f320ab24112e710316bf44a5003385d7ca31cb",
-      "computedHash": "628c0a7368985772cc4ca9d2486d860ea4a43b37ea37332b2eb6fd3465e9b323",
+      "commit": "402ea50a70604f226e29c2f7d67115e5ee2da3d6",
+      "computedHash": "1e3743c85b5b82eb03caaacda8e0adb0fbfeee548888df878c6c7c637a98b50f",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-graft-publish/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
