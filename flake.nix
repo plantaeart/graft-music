@@ -15,6 +15,7 @@
           packages = [
             pkgs.nodejs_26
             pkgs.just
+            pkgs.bun
             pkgs.git
             pkgs.nil
             pkgs.nixd

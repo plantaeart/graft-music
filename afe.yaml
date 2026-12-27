@@ -1,6 +1,6 @@
 # Graft with a UI part: what users see (branding, modules, optionally other Grafts). Edit it, then run `afe check` here.
 # `afe`: the AFE version this Graft runs. `id`: lowercase-kebab, the source of this Graft's modules (`<id>/<module>`).
-afe: 0.57.0
+afe: 0.58.0
 id: graft-music
 title: graft-music
 # AFE-level settings of this deployment (only the default Graft's apply):
@@ -16,7 +16,7 @@ include: []
 #     path: ../my-graft # relative to this folder (in a compose deploy: an absolute path under AFE_GRAFTS_DIR instead); or `git: <url>` (+ `ref`, `update: pinned|auto`)
 #     pvc: my-graft-claim # Kubernetes workers only: the existing claim (read-only, many readers) that holds a `path:` folder
 # version: 1.2.0 # shown in Settings (default: `git describe` of this folder)
-# description: One line about this Graft, shown when it is installed and listed.
+description: Game music, short pieces and sound effects the assistant writes, to play and edit.
 logo: assets/logo.svg # sidebar image (svg, png, webp, jpg), relative to this folder
 # icon: assets/favicon.ico # browser tab icon, shown once signed in (default: logo, then the AFE icon); only the default Graft's
 # auth: none # login mode: none | accounts | oidc | ./auth/x.ts (a plugin of this folder); AFE_AUTH in the environment must equal it or be unset (in a compose deploy, `.env` is used when AFE_AUTH is set there, and AFE then refuses to start if it differs); see AFE's docs/auth.md
@@ -35,21 +35,27 @@ logo: assets/logo.svg # sidebar image (svg, png, webp, jpg), relative to this fo
 # Installed as an add-on (not the default Graft), only `modules:` and `description:` count; the other keys are ignored with a warning.
 # npm packages for the components: add package.json and commit its bun.lock (installed with scripts off; all files must stay inside this folder).
 
+# A folder the user picks for their songs; `soundfont/` in it holds the SoundFont of the recorded instruments.
+files:
+  own: { user: [download, upload, delete] }
+  ask:
+    - { label: Music, mode: read-write }
+
 modules:
   - id: player
     label: { en: Music player, fr: Lecteur de musique }
     icon: volume-2
-    description: { en: "Play the music the assistant writes, right in the chat", fr: "Écoutez la musique écrite par l'assistant, directement dans la conversation" }
+    description: { en: "Play the songs the assistant writes, right in the chat", fr: "Écoutez les morceaux écrits par l'assistant, directement dans la conversation" }
     chat-data-show: player
   - id: library
-    label: { en: Music library, fr: Bibliothèque musicale }
+    label: { en: Music maker, fr: Atelier musical }
     icon: library
-    description: { en: "Every track the assistant saved, with play and remix", fr: "Tous les morceaux enregistrés par l'assistant, à lire ou remixer" }
+    description: { en: "Play, create and edit songs", fr: "Lire, créer et modifier des morceaux" }
     sidebar: library
   - id: studio
-    label: { en: Chat tracks, fr: Morceaux de la conversation }
+    label: { en: Chat songs, fr: Morceaux de la conversation }
     icon: file-music
-    description: { en: "The tracks of the open chat", fr: "Les morceaux de la conversation ouverte" }
+    description: { en: "The songs of the open chat", fr: "Les morceaux de la conversation ouverte" }
     toolbar: studio
   - id: now-playing
     label: { en: Now playing, fr: En lecture }

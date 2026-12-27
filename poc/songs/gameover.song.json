@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "title": "Game Over",
+  "bpm": 72,
+  "key": "A",
+  "scale": "minor",
+  "loop": false,
+  "instruments": [
+    {"id":"clarinet","engine":"woodwind","params":{}},
+    {"id":"strings","engine":"strings","params":{"players":6,"detune":0.01,"vibratoDepth":0.15,"attack":0.2}},
+    {"id":"piano","engine":"piano","params":{"brightness":0.05,"thump":0.5,"attack":0.01}},
+    {"id":"timpani","engine":"timpani","params":{"hardness":0.1,"decay":2.8}}
+  ],
+  "patterns": {
+    "c1": {"steps":16,"notes":[[0,6,76,0.87],[6,2,74,0.61],[8,4,72,0.79],[12,4,71,0.73]]},
+    "c2": {"steps":16,"notes":[[0,14,69,0.55]]},
+    "s1": {"steps":16,"notes":[[0,8,57,0.68],[0,8,60,0.68],[0,8,64,0.68],[8,8,53,0.58],[8,8,57,0.58],[8,8,62,0.58]]},
+    "s2": {"steps":16,"notes":[[0,16,57,0.45],[0,16,60,0.45],[0,16,64,0.45]]},
+    "p1": {"steps":16,"notes":[[0,8,45,0.6],[8,8,38,0.5]]},
+    "p2": {"steps":16,"notes":[[0,16,33,0.55]]},
+    "k": {"steps":16,"notes":[[0,16,45,0.5]]}
+  },
+  "tracks": [
+    {"instrument":"clarinet","order":["c1","c2"],"volume":0.489,"pan":0,"echo":0,"reverb":0.4},
+    {"instrument":"strings","order":["s1","s2"],"volume":0.37,"pan":-0.2,"echo":0,"reverb":0.45},
+    {"instrument":"piano","order":["p1","p2"],"volume":1,"pan":0.1,"echo":0,"reverb":0.35},
+    {"instrument":"timpani","order":[null,"k"],"volume":0.292,"pan":0,"echo":0,"reverb":0.4}
+  ]
+}

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
+
+      - name: Install dependencies
+        run: nix develop -c bun install --frozen-lockfile
+
+      - name: test
+        run: nix develop -c just test
+
+      - name: specs
+        run: nix develop -c just spec check
+
+  lint-skills:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The validators are pinned here (the script downloads nothing); pipx and npm are on the runner.
+      - name: Validate skills
+        run: |
+          pipx install "git+https://github.com/agentskills/agentskills.git@69ef37e9424c0a7ea9dd2293b559e43ec8176379#subdirectory=skills-ref"
+          npm install --global "skill-check@1.2.0"
+          # Our skills only: grill-me (third-party) has a field the strict validator refuses, and is not ours to rewrite.
+          status=0
+          for skill in .agents/skills/afe-*; do
+            bash .agents/skills/afe-ci-check/scripts/validate-skills.sh "$skill" || status=1
+          done
+          exit "$status"

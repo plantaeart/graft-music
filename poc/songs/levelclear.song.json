@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "title": "Level Clear",
+  "bpm": 140,
+  "key": "C",
+  "scale": "major",
+  "loop": false,
+  "instruments": [
+    {"id":"trumpet","engine":"brass","params":{"voice":"trumpet","cutoff":900,"envAmount":0.85,"attack":0.025,"decay":0.2,"sustain":0.8,"vibratoDepth":0.2}},
+    {"id":"horns","engine":"brass","params":{"voice":"horn","cutoff":450,"envAmount":0.5,"resonance":0.1,"attack":0.08,"vibratoDepth":0.05,"detune":0.002}},
+    {"id":"glock","engine":"mallet","params":{"bar":"glockenspiel","hardness":0.7,"decay":2.5}},
+    {"id":"timpani","engine":"timpani","params":{}},
+    {"id":"drums","engine":"studiokit","params":{"tune":0.85,"decay":1.4}}
+  ],
+  "patterns": {
+    "t1": {"steps":16,"notes":[[0,2,67,0.99],[2,1,67,0.76],[3,1,67,0.65],[4,4,72,0.81],[8,4,76,0.87],[12,2,74,0.79],[14,2,76,0.74]]},
+    "t2": {"steps":16,"notes":[[0,4,77,0.96],[4,4,79,0.83],[8,4,81,0.92],[12,4,83,0.85]]},
+    "t3": {"steps":16,"notes":[[0,12,84,1]]},
+    "h1": {"steps":16,"notes":[[0,16,64,0.7],[0,16,67,0.7]]},
+    "h2": {"steps":16,"notes":[[0,8,57,0.76],[0,8,60,0.76],[0,8,65,0.76],[8,8,59,0.84],[8,8,62,0.84],[8,8,67,0.84]]},
+    "h3": {"steps":16,"notes":[[0,12,64,0.95],[0,12,67,0.95],[0,12,72,0.95]]},
+    "g": {"steps":16,"notes":[[2,2,88,0.6],[4,2,91,0.71],[6,10,96,0.6]]},
+    "k1": {"steps":16,"notes":[[0,4,48,0.9],[4,4,43,0.7],[8,4,48,0.8],[12,4,48,0.7]]},
+    "k2": {"steps":16,"notes":[[0,8,41,0.85],[8,8,43,0.95]]},
+    "k3": {"steps":16,"notes":[[0,16,48,1]]},
+    "r": {"steps":16,"notes":[[0,1,38,0.26],[2,1,38,0.31],[4,1,38,0.3],[6,1,38,0.34],[8,1,38,0.32],[9,1,38,0.29],[10,1,38,0.65],[11,1,38,0.66],[12,1,38,0.86],[13,1,38,0.82],[14,1,38,1],[15,1,38,0.99]]},
+    "c": {"steps":16,"notes":[[0,1,36,0.98],[0,1,49,1]]}
+  },
+  "tracks": [
+    {"instrument":"trumpet","order":["t1","t2","t3"],"volume":0.322,"pan":0,"echo":0,"reverb":0.3},
+    {"instrument":"horns","order":["h1","h2","h3"],"volume":0.164,"pan":-0.25,"echo":0,"reverb":0.35},
+    {"instrument":"glock","order":[null,null,"g"],"volume":0.317,"pan":0.3,"echo":0,"reverb":0.4},
+    {"instrument":"timpani","order":["k1","k2","k3"],"volume":0.333,"pan":0.15,"echo":0,"reverb":0.3},
+    {"instrument":"drums","order":[null,"r","c"],"volume":0.417,"pan":0,"echo":0,"reverb":0.25}
+  ]
+}
