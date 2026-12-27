@@ -25,8 +25,8 @@
       "sourceType": "github"
     },
     "afe-graft-publish": {
-      "commit": "402ea50a70604f226e29c2f7d67115e5ee2da3d6",
-      "computedHash": "1e3743c85b5b82eb03caaacda8e0adb0fbfeee548888df878c6c7c637a98b50f",
+      "commit": "e7b7d2e5df79aad7771417ddbc569422b90e0b7b",
+      "computedHash": "39fdc8afffa5772ce4e3a21c2df8549c682181d3116769747105a6ab372f9ceb",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-graft-publish/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
