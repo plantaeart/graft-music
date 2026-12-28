@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { formatSong, parseSong, type Song } from '../core/song.ts';
-import { addPattern, addTrack, emptySong, patternFor, removeTrack, setBars, setCell, setEngine, start, change, redo, toggleNote, undo, check } from '../ui/lib/edit.ts';
+import { addBlock, addPattern, addTrack, emptySong, patternFor, removeTrack, setCell, setEngine, start, change, redo, toggleNote, undo, check } from '../ui/lib/edit.ts';
 
 const valid = (s: Song): Song => {
 	const parsed = parseSong(formatSong(s));
@@ -9,7 +9,7 @@ const valid = (s: Song): Song => {
 };
 
 describe('editing a song', () => {
-	test('T-UNIT-047 notes, bars, patterns and tracks change and the song stays valid', () => {
+	test('T-UNIT-047 notes, blocks, patterns and tracks change and the song stays valid', () => {
 		let s = valid(emptySong('Mine'));
 		const [name] = Object.keys(s.patterns);
 		s = valid(toggleNote(s, name, 2, 64, 4));
@@ -19,21 +19,22 @@ describe('editing a song', () => {
 		s = valid(toggleNote(s, name, 14, 60, 8)); // clipped to the pattern
 		expect(s.patterns[name].notes).toContainEqual([14, 2, 60, 0.8]);
 
-		s = valid(setBars(s, 3));
-		expect(s.tracks[0].order).toHaveLength(3);
+		s = valid(addBlock(addBlock(s, 0), 0));
+		expect(s.tracks[0].order).toEqual([name, name, name]);
 		const added = addPattern(s, name);
 		expect(added.song.patterns[added.name].notes).toEqual(s.patterns[name].notes);
 		s = valid(setCell(added.song, 0, 2, added.name));
 		expect(s.tracks[0].order[2]).toBe(added.name);
 
 		// a cell without a pattern gets one when a note is put in it
+		s = valid(setCell(s, 0, 1, null));
 		const made = patternFor(s, 0, 1);
 		expect(made.song.tracks[0].order[1]).toBe(made.name);
 		s = valid(made.song);
 
 		s = valid(addTrack(s, 'rec-piano'));
 		expect(s.tracks).toHaveLength(2);
-		expect(s.tracks[1].order).toHaveLength(3);
+		expect(s.tracks[1].order).toEqual([null]);
 		// a kit only keeps the notes that are its pieces, and only on its own track
 		s = valid(setCell(s, 1, 0, name));
 		s = valid(setEngine(s, 1, 'drumkit'));

@@ -52,6 +52,7 @@ modules:
     icon: library
     description: { en: "Play, create and edit songs", fr: "Lire, créer et modifier des morceaux" }
     sidebar: library
+    layout: fill
   - id: studio
     label: { en: Chat songs, fr: Morceaux de la conversation }
     icon: file-music

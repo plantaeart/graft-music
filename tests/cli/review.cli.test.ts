@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -13,6 +13,15 @@ const song = {
 };
 
 describe('song review command', () => {
+	test('T-CLI-010 the review command runs when reached through a link', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'graft-music-'));
+		try {
+			symlinkSync(process.cwd(), join(dir, 'graft'));
+			expect(spawnSync('node', [join(dir, 'graft/.agents/skills/afe-compose/scripts/review.ts')], { encoding: 'utf8' }).status).toBe(2);
+		} finally {
+			rmSync(dir, { recursive: true });
+		}
+	});
 	test('T-CLI-008 the review command prints findings and tells an invalid file from a missing one', () => {
 		const dir = mkdtempSync(join(tmpdir(), 'graft-music-'));
 		try {

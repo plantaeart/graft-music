@@ -18,6 +18,7 @@ tests:
   - T-UNIT-037
   - T-UNIT-038
   - T-CLI-008
+  - T-CLI-010
   - T-UNIT-051
   - T-UNIT-052
   - T-UNIT-053
@@ -57,6 +58,7 @@ The agent cannot hear. The mistakes that make a generated song sound wrong or ai
 - A5 (R5, R6, R7) Given one song per mistake and one without, When each is reviewed, Then the mistake is reported with its bar and the clean song has no finding. [T-UNIT-037]
 - A6 (R8) Given a lead that never rests, one that spans two octaves and one whose bars all differ, When each is reviewed, Then each is reported. [T-UNIT-038]
 - A7 (R9) Given a valid song, an invalid one and no file, When the command runs, Then it prints the findings and exits 0, 1 and 2. [T-CLI-008]
+- A12 (R9) Given the Graft behind a link, When the command runs with no file, Then it still exits 2. [T-CLI-010]
 
 - A8 (R10, R11) Given a recorded flute below its range and playing two notes at once, and a piano doing both, When reviewed, Then only the flute is reported. [T-UNIT-051]
 - A9 (R12, R15) Given a kit with three hands on one step, open and closed hat together and five identical bars, When reviewed, Then each is reported. [T-UNIT-052]
