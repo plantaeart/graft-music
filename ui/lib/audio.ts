@@ -1,77 +1,90 @@
 // The one player of the page, shared by every module (they all live in one script).
 import credits from '../../licenses/MuseScore_General_CREDITS.md?raw';
 import { getInstrument } from '../../core/instruments/index.ts';
-import { createPlayer, type PlayTrack } from './player-store.ts';
-import { NO_SOUNDFONT } from './session.ts';
-import { encodeWav } from '../../core/render.ts';
+import { fileName } from './folder.ts';
+import { createPlayer, positionAt, resumeAt, type PlayTrack } from './player-store.ts';
+import { createRenderer, needsSoundfont, type Rendered, type RenderPort } from './renderer.ts';
+import { encodeWav, stepSeconds } from '../../core/render.ts';
 import { formatSong, type Song } from '../../core/song.ts';
 import RenderWorker from '../workers/render.ts?worker&inline';
-import type { RenderReply, RenderRequest } from '../workers/render.ts';
 
-type Rendered = Required<Pick<RenderReply, 'left' | 'right' | 'sampleRate'>>;
+export const isRecordedSong = (song: Song): boolean => song.instruments.some((i) => getInstrument(i.engine)?.family === 'recorded');
 
-const isRecordedSong = (song: Song): boolean => song.instruments.some((i) => getInstrument(i.engine)?.family === 'recorded');
-
-let worker: Worker | undefined;
-let sent = false; // the worker keeps the SoundFont it was given
-let count = 0;
-const waiting = new Map<number, (reply: RenderReply) => void>();
+const renderer = () => createRenderer(() => new RenderWorker() as unknown as RenderPort);
+// a previewed note never waits behind a whole song
+const songs = renderer();
+const previews = renderer();
 let context: AudioContext | undefined;
 let source: AudioBufferSourceNode | undefined;
-
-async function render({ song, soundfont }: Pick<PlayTrack, 'song' | 'soundfont'>): Promise<Rendered> {
-	worker ??= (() => {
-		const made: Worker = new RenderWorker();
-		made.onmessage = ({ data }: MessageEvent<RenderReply>) => waiting.get(data.id)?.(data);
-		made.onerror = (e) => {
-			for (const done of waiting.values()) done({ id: 0, error: e.message || 'the renderer stopped' });
-			made.terminate();
-			worker = undefined;
-			sent = false;
-		};
-		return made;
-	})();
-	const request: RenderRequest = { id: ++count, song };
-	if (!sent && isRecordedSong(song)) {
-		const bytes = await soundfont?.();
-		if (!bytes) throw new Error(NO_SOUNDFONT);
-		request.soundfont = bytes;
-		sent = true;
-	}
-	const reply = await new Promise<RenderReply>((resolve) => {
-		waiting.set(request.id, resolve);
-		worker!.postMessage(request, request.soundfont ? [request.soundfont] : []);
-	});
-	waiting.delete(request.id);
-	if (reply.error !== undefined) throw new Error(reply.error);
-	return reply as Rendered;
-}
+let note: AudioBufferSourceNode | undefined; // the previewed note, over what plays
+let clock: { at: number; from: number; region?: [number, number]; duration: number; step: number } | undefined;
+let last: { song: Song; audio: Rendered } | undefined; // seeking in the same song renders nothing
 
 const halt = () => {
 	source?.stop();
 	source = undefined;
 };
 
+function sourceOf(audio: Rendered): AudioBufferSourceNode {
+	const buffer = context!.createBuffer(2, audio.left.length, audio.sampleRate);
+	buffer.copyToChannel(audio.left, 0);
+	buffer.copyToChannel(audio.right, 1);
+	const made = context!.createBufferSource();
+	made.buffer = buffer;
+	made.connect(context!.destination);
+	return made;
+}
+
+/** Seconds into the playing buffer. */
+const elapsed = (): number | undefined => (source && clock ? positionAt(context!.currentTime - clock.at, clock.from, clock.region, clock.duration) : undefined);
+
 export const player = createPlayer({
-	async play(track) {
+	async play(track, live) {
 		context ??= new AudioContext();
 		await context.resume(); // still inside the user's click: a render can outlast it
-		const audio = await render(track);
-		if (player.get().id !== track.id) return; // another song was asked for while this one rendered
+		if (!live()) return;
+		songs.cancel(); // what was still being prepared is out of date
+		const audio = last?.song === track.song ? last.audio : await songs.render(track);
+		last = { song: track.song, audio };
+		if (!live()) return; // stopped or replaced while this one rendered
+		const step = stepSeconds(track.song.bpm);
+		const duration = audio.left.length / audio.sampleRate;
+		const looped = track.region && ([track.region[0] * step, Math.min(track.region[1] * step, duration)] as [number, number]);
+		const region = looped ?? (track.song.loop ? ([0, duration] as [number, number]) : undefined);
+		const now = track.resume ? elapsed() : undefined;
+		// in steps, so that a tempo change keeps the musical place
+		const from = now === undefined ? (track.from ?? track.region?.[0] ?? 0) * step : resumeAt((now / clock!.step) * step, region, duration);
 		halt();
-		const buffer = context.createBuffer(2, audio.left.length, audio.sampleRate);
-		buffer.copyToChannel(audio.left, 0);
-		buffer.copyToChannel(audio.right, 1);
-		source = context.createBufferSource();
-		source.buffer = buffer;
-		source.loop = track.song.loop;
+		source = sourceOf(audio);
+		if (region) {
+			source.loop = true;
+			[source.loopStart, source.loopEnd] = region;
+		}
 		const mine = source;
 		source.onended = () => source === mine && player.stop();
-		source.connect(context.destination);
-		source.start();
+		clock = { at: context.currentTime, from, region, duration, step };
+		source.start(0, from);
 	},
-	stop: halt
+	stop() {
+		halt();
+		songs.cancel();
+	},
+	position() {
+		const at = elapsed();
+		return at === undefined ? undefined : at / clock!.step;
+	}
 });
+
+/** Plays one short song over whatever plays: the note the user just put in. */
+export async function preview(track: Pick<PlayTrack, 'song' | 'soundfont'>) {
+	context ??= new AudioContext();
+	await context.resume();
+	previews.cancel();
+	const audio = await previews.render(track);
+	note?.stop();
+	note = sourceOf(audio);
+	note.start();
+}
 
 function download(name: string, data: BlobPart, type: string) {
 	const url = URL.createObjectURL(new Blob([data], { type }));
@@ -79,14 +92,17 @@ function download(name: string, data: BlobPart, type: string) {
 	setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export const fileName = (title: string): string => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song';
-
 export const downloadJson = (song: Song) => download(`${fileName(song.title)}.song.json`, formatSong(song), 'application/json');
 
 /** The WAV, and with a recorded song the credits and license that travel with it. */
 export async function downloadWav(track: Pick<PlayTrack, 'song' | 'soundfont'>) {
-	const audio = await render(track);
-	const name = fileName(track.song.title);
-	download(`${name}.wav`, encodeWav({ ...audio, gain: 1 }) as Uint8Array<ArrayBuffer>, 'audio/wav');
-	if (isRecordedSong(track.song)) download(`${name}.MuseScore_General_CREDITS.md`, credits, 'text/markdown');
+	const own = renderer(); // Stop and Play must not end an export
+	try {
+		const audio = await own.render(track);
+		const name = fileName(track.song.title);
+		download(`${name}.wav`, encodeWav({ ...audio, gain: 1 }) as Uint8Array<ArrayBuffer>, 'audio/wav');
+		if (needsSoundfont(track.song)) download(`${name}.MuseScore_General_CREDITS.md`, credits, 'text/markdown');
+	} finally {
+		own.close();
+	}
 }

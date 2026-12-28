@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { install } from '../.agents/skills/afe-music/scripts/download-soundfont.ts';
@@ -9,6 +10,17 @@ const BYTES = new TextEncoder().encode('a soundfont');
 const sha256 = createHash('sha256').update(BYTES).digest('hex');
 
 describe('soundfont download', () => {
+	test('T-UNIT-063 the command runs when reached through a link, as in a chat that loaded the Graft', () => {
+		const dir = mkdtempSync(join(tmpdir(), 'graft-music-'));
+		try {
+			symlinkSync(process.cwd(), join(dir, 'graft'));
+			const out = spawnSync('node', [join(dir, 'graft/.agents/skills/afe-music/scripts/download-soundfont.ts')], { encoding: 'utf8' });
+			expect(out.status).toBe(2);
+			expect(out.stderr).toContain('usage');
+		} finally {
+			rmSync(dir, { recursive: true });
+		}
+	});
 	test('T-UNIT-046 installs the SoundFont with its notices, only when the bytes are right', async () => {
 		const dir = mkdtempSync(join(tmpdir(), 'graft-music-'));
 		let fetched = 0;

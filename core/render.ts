@@ -25,12 +25,15 @@ const LAYER_GAIN = 0.6;
 
 export const stepSeconds = (bpm: number): number => 60 / bpm / 4;
 
+/** The length of one cell of a track's order, in steps. */
+export const cellSteps = (song: Song, name: string | null): number => (name ? song.patterns[name].steps : BAR_STEPS);
+
 /** The length of the song in steps: the longest track, an empty cell counting one bar. */
 export function songSteps(song: Song): number {
 	let longest = 0;
 	for (const track of song.tracks) {
 		let steps = 0;
-		for (const name of track.order) steps += name ? song.patterns[name].steps : BAR_STEPS;
+		for (const name of track.order) steps += cellSteps(song, name);
 		longest = Math.max(longest, steps);
 	}
 	return longest;
@@ -114,9 +117,9 @@ export function renderSong(song: Song, sampleRate = 44100, { play }: RenderOptio
 						notes.push({ start, end, midi: pitch, velocity });
 					}
 				}
-				cell += pattern ? pattern.steps : BAR_STEPS;
+				cell += cellSteps(song, name);
 			}
-			if (!notes.length) return null;
+			if (!notes.length || !track.volume) return null; // a muted track is not worth rendering
 			const angle = ((track.pan + 1) * Math.PI) / 4; // constant power: 0 is fully left, PI/2 fully right
 			const toLeft = Math.cos(angle) * track.volume;
 			const toRight = Math.sin(angle) * track.volume;

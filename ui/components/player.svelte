@@ -31,6 +31,7 @@
 
 	const id = $derived(`block:${path}`);
 	const playing = $derived($player.id === id && $player.playing);
+	const preparing = $derived($player.id === id && $player.preparing);
 	const error = $derived($player.id === id ? $player.error : undefined);
 	const font = () => soundfont(afe);
 
@@ -56,8 +57,8 @@
 		<strong>{song.title}</strong>
 		<span class="muted">{afe.t('music.summary', { bpm: song.bpm, key: `${song.key} ${song.scale}`, tracks: song.tracks.length })}</span>
 		<div class="row">
-			<BaseButton variant="primary" icon={playing ? 'square' : 'play'} onclick={() => player.toggle({ id, title: song!.title, song: song!, soundfont: font })}>
-				{playing ? afe.t('music.stop') : afe.t('music.play')}
+			<BaseButton variant="primary" icon={playing || preparing ? 'square' : 'play'} onclick={() => player.toggle({ id, title: song!.title, song: song!, soundfont: font })}>
+				{afe.t(preparing ? 'music.preparing' : playing ? 'music.stop' : 'music.play')}
 			</BaseButton>
 			<BaseButton variant="secondary" icon="arrow-down-to-line" loading={busy} onclick={wav}>{afe.t('music.wav')}</BaseButton>
 			<BaseButton variant="ghost" onclick={() => downloadJson(song!)}>{afe.t('music.json')}</BaseButton>

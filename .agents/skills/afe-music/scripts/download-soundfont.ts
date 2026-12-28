@@ -2,8 +2,8 @@
 // Downloads MuseScore General into <folder>/soundfont/, checks it, and puts its license beside it.
 //   node download-soundfont.ts <folder>
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const URL_OF_SOUNDFONT = 'https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3';
@@ -30,7 +30,8 @@ export async function install(folder: string, { fetcher = fetch as (url: string)
 	return present ? 'present' : 'installed';
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// realpath: a chat reaches this script through a link to the Graft
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	const folder = process.argv[2];
 	if (!folder) {
 		console.error('usage: download-soundfont.ts <folder>');

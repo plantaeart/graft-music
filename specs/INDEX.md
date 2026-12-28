@@ -14,11 +14,11 @@ The rules are in `specs/spec-template.yaml`; the method is the `afe-spec` skill.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | CORE | 0 | 0 | 4 | 0 | 0 | 4 |
 | API | 0 | 0 | 2 | 0 | 0 | 2 |
-| UI | 0 | 0 | 1 | 0 | 0 | 1 |
+| UI | 0 | 0 | 2 | 0 | 0 | 2 |
 | DATA | 0 | 0 | 1 | 0 | 1 | 2 |
 | OPS | 0 | 0 | 1 | 0 | 0 | 1 |
 
-Test codes in test names: UNIT 45, CLI 9, E2E 0.
+Test codes in test names: UNIT 66, CLI 10, E2E 0.
 
 ## CORE
 
@@ -47,6 +47,7 @@ What a user sees and does - screens, forms, messages, accessibility.
 | Code | Title | Status | Summary |
 | --- | --- | --- | --- |
 | `S-UI-001` | Music module: browse, play and edit songs | implemented | In AFE the user grants a music folder, plays songs in chats and in the sidebar, edits them and saves them. |
+| `S-UI-002` | Song editor: arrange and listen | implemented | One screen to build a song from blocks on tracks, and to hear it while changing it. |
 
 ## DATA
 

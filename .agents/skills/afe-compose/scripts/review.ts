@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // What would sound wrong or aimless in a song, found by reading it. Advice only: a dissonance can be meant.
 //   node review.ts <file.song.json> [--lead id,id]
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { getInstrument } from '../../../../core/instruments/index.ts';
 import { NOTE_NAMES, parseSong, SCALES, type Song } from '../../../../core/song.ts';
@@ -179,7 +179,8 @@ export function review(song: Song, { lead = song.instruments.map((i) => i.id).fi
 	return [...findings];
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// realpath: a chat reaches this script through a link to the Graft
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	const args = process.argv.slice(2);
 	const at = args.indexOf('--lead');
 	const lead = at < 0 ? undefined : args.splice(at, 2)[1]?.split(',');

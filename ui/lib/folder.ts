@@ -1,5 +1,5 @@
 // Where songs and the SoundFont are: the folders the user granted to the module, and the chats' own folders.
-import type { AfeContext } from '$afe';
+import type { AfeContext, FileRoot } from '$afe';
 import { formatSong, parseSong, type Song } from '../../core/song.ts';
 
 export const SONG_SUFFIX = '.song.json';
@@ -10,6 +10,15 @@ const DEPTH = 2; // the folder, its subfolders and theirs: songs/level1/x.song.j
 export type SongFile = { path: string; title: string; mtime: number; root?: string; writable?: boolean; url?: string };
 
 const titleOf = (path: string): string => (path.split('/').pop() ?? path).slice(0, -SONG_SUFFIX.length).replace(/[-_]+/g, ' ');
+
+/** A title as a file name: accented letters keep their letter. */
+export const fileName = (title: string): string =>
+	title
+		.normalize('NFD')
+		.replace(/\p{M}/gu, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '') || 'song';
 
 async function walk(afe: AfeContext, root: string, path: string, depth: number): Promise<{ path: string; mtime: number }[]> {
 	const found: { path: string; mtime: number }[] = [];
@@ -57,7 +66,66 @@ export async function readSong(afe: AfeContext, file: SongFile, fetcher: typeof 
 	return parsed.value;
 }
 
-export const saveSong = (afe: AfeContext, root: string, path: string, song: Song): Promise<void> => afe.files.write(root, path, formatSong(song));
+/** The songs under the titles written in them; a broken file keeps the one from its name. */
+export const titled = (afe: AfeContext, files: SongFile[], fetcher: typeof fetch = fetch): Promise<SongFile[]> =>
+	Promise.all(
+		files.map(async (f) => ({
+			...f,
+			title: await readSong(afe, f, fetcher).then(
+				(song) => song.title,
+				() => f.title
+			)
+		}))
+	);
+
+/**
+ * Writes the song back to `file`, else to a new `songs/<title>.song.json` of the music folder (the private folder
+ * while there is none). A song kept in the private folder moves to the music folder once the user chose one.
+ */
+export async function saveToFolder(afe: AfeContext, file: SongFile | undefined, song: Song): Promise<SongFile> {
+	const music = musicFolder(await afe.files.roots())?.id;
+	const kept = file?.root && file.writable !== false && !(file.root === 'own' && music) ? file : undefined;
+	const root = kept?.root ?? music ?? 'own';
+	let path = kept?.path ?? '';
+	for (let n = 1; !path; n++) {
+		const free = `songs/${fileName(song.title)}${n > 1 ? `-${n}` : ''}${SONG_SUFFIX}`;
+		const taken = await afe.files.read(root, free).then(
+			() => true,
+			() => false
+		);
+		if (!taken) path = free;
+	}
+	await afe.files.write(root, path, formatSong(song));
+	if (!kept && file?.root === 'own') await afe.files.remove('own', file.path);
+	return { root, writable: true, path, title: song.title, mtime: Date.now() };
+}
+
+/** The folder the user granted for their music: where songs are saved and the SoundFont goes. */
+export const musicFolder = (roots: FileRoot[]): FileRoot | undefined => roots.find((r) => r.mode === 'read-write' && r.id !== 'own' && r.id !== 'chat');
+
+/** Whether a folder the module reaches holds the SoundFont, without reading its 40 MB. */
+export async function hasSoundfont(afe: AfeContext): Promise<boolean> {
+	const [dir, name] = SOUNDFONT.split('/');
+	for (const root of await afe.files.roots()) {
+		const entries = await afe.files.list(root.id, dir).catch(() => []); // a folder without `soundfont/`
+		if (entries.some((e) => e.name === name)) return true;
+	}
+	return false;
+}
+
+/**
+ * Asks the assistant to download the SoundFont into the music folder, asking for that folder first when there is
+ * none. The user reads and sends the message; false when they give no folder or do not send it.
+ */
+export async function askForSoundfont(afe: AfeContext, words: { text: (folder: string) => string; note: (folder: string) => string }): Promise<boolean> {
+	let folder = musicFolder(await afe.files.roots())?.path;
+	if (!folder) {
+		await afe.files.request();
+		folder = musicFolder(await afe.files.roots())?.path;
+		if (!folder) return false;
+	}
+	return (await afe.confirmSend(words.text(folder), { note: words.note(folder) })).sent;
+}
 
 /** The SoundFont from the first folder that has one. */
 export async function soundfont(afe: AfeContext, fetcher: typeof fetch = fetch): Promise<ArrayBuffer | undefined> {

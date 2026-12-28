@@ -1,12 +1,19 @@
 <script lang="ts">
 	import { BaseButton, BaseCard, BaseSelect, BaseSlider, type AfeContext } from '$afe';
-	import { removeTrack, setEngine } from '../lib/edit.ts';
+	import { noteCount, removeTrack, setEngine } from '../lib/edit.ts';
 	import { EFFECTS, type Effect } from '../../core/effects.ts';
 	import { getInstrument, INSTRUMENTS } from '../../core/instruments/index.ts';
 	import type { Params } from '../../core/instruments/model.ts';
 	import type { Song, Track } from '../../core/song.ts';
 
-	let { afe, song, index, apply }: { afe: AfeContext; song: Song; index: number; apply: (next: Song, tag?: string) => boolean } = $props();
+	let {
+		afe,
+		song,
+		index,
+		name,
+		apply,
+		onremoved
+	}: { afe: AfeContext; song: Song; index: number; name: string; apply: (next: Song, tag?: string) => boolean; onremoved: (index: number) => void } = $props();
 
 	const lang = $derived(afe.locale() === 'fr' ? 'fr' : 'en');
 	const track = $derived(song.tracks[index]);
@@ -21,12 +28,25 @@
 	const setEffect = (at: number, key: string, value: number | string) =>
 		setTrack({ effects: effects.map((e, i) => (i === at ? ({ ...e, [key]: value } as Effect) : e)) }, `effect:${index}:${at}:${key}`);
 
-	const MIX = [
+	// volume and side first: they are what gets changed most
+	const LEVELS = [
 		['volume', 0, 1],
-		['pan', -1, 1],
+		['pan', -1, 1]
+	] as const;
+	const SENDS = [
 		['echo', 0, 1],
 		['reverb', 0, 1]
 	] as const;
+
+	function changeEngine(engine: string) {
+		const next = setEngine(song, index, engine);
+		const lost = noteCount(song, index) - noteCount(next, index);
+		if (apply(next) && lost > 0) afe.toast(afe.t('music.notesRemoved', { count: lost }), { tone: 'warning' });
+	}
+	function remove() {
+		const gone = index;
+		if (apply(removeTrack(song, gone))) onremoved(gone);
+	}
 	const instruments = $derived(
 		INSTRUMENTS.map((i) => ({ value: i.id, label: `${afe.t(i.family === 'synth' ? 'music.synth' : 'music.recorded')} · ${i.name[lang]}` }))
 	);
@@ -53,13 +73,22 @@
 	{/each}
 {/snippet}
 
+{#snippet mix(of: typeof LEVELS | typeof SENDS)}
+	{#each of as [key, min, max] (key)}
+		<BaseSlider label={afe.t(`music.${key}`)} {min} {max} step={0.01} showValue bind:value={() => track[key], (v) => v !== track[key] && setTrack({ [key]: v }, `${key}:${index}`)} />
+	{/each}
+{/snippet}
+
 <BaseCard>
+	<div class="name">
+		<strong>{name}</strong>
+		<BaseButton size="sm" variant="ghost" icon="trash-2" label={afe.t('music.removeTrack')} disabled={song.tracks.length <= 1} onclick={remove} />
+	</div>
 	<div class="grid">
-		<BaseSelect label={afe.t('music.instrument')} options={instruments} bind:value={() => sound.engine, (v) => v !== sound.engine && apply(setEngine(song, index, v))} />
+		<BaseSelect label={afe.t('music.instrument')} options={instruments} bind:value={() => sound.engine, (v) => v !== sound.engine && changeEngine(v)} />
+		{@render mix(LEVELS)}
 		{@render controls(inst.params, sound.params, setParam)}
-		{#each MIX as [key, min, max] (key)}
-			<BaseSlider label={afe.t(`music.${key}`)} {min} {max} step={0.01} showValue bind:value={() => track[key], (v) => v !== track[key] && setTrack({ [key]: v }, `${key}:${index}`)} />
-		{/each}
+		{@render mix(SENDS)}
 	</div>
 
 	{#each effects as effect, at (at)}
@@ -75,11 +104,17 @@
 	<div class="row">
 		<BaseSelect label={afe.t('music.effect')} options={Object.entries(EFFECTS).map(([value, e]) => ({ value, label: e.name[lang] }))} bind:value={adding} />
 		<BaseButton size="sm" variant="secondary" disabled={effects.length >= 8} onclick={() => setTrack({ effects: [...effects, { type: adding }] })}>{afe.t('music.addEffect')}</BaseButton>
-		<BaseButton size="sm" variant="danger" disabled={song.tracks.length <= 1} onclick={() => apply(removeTrack(song, index))}>{afe.t('music.removeTrack')}</BaseButton>
 	</div>
 </BaseCard>
 
 <style>
+	.name {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-block-end: 0.5rem;
+		color: var(--afe-fg);
+	}
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));

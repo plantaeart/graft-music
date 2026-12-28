@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { BaseBadge, BaseButton, type AfeContext } from '$afe';
 	import { player } from '../lib/audio.ts';
-	import { listSongs, readSong, soundfont, type SongFile } from '../lib/folder.ts';
+	import { listSongs, readSong, soundfont, titled, type SongFile } from '../lib/folder.ts';
 	import { message, NO_SOUNDFONT } from '../lib/session.ts';
 
 	// `chat`: only the open chat's songs (the Toolbox tool). `onopen`: offer to edit a song.
@@ -13,7 +13,9 @@
 	export async function load() {
 		loading = true;
 		try {
-			songs = await listSongs(afe, chat ? afe.chatId() : undefined);
+			const found = await listSongs(afe, chat ? afe.chatId() : undefined);
+			songs = found; // shown under their file names while the titles are read
+			songs = await titled(afe, found);
 		} catch (e) {
 			afe.toast(message(e), { tone: 'danger' });
 		} finally {
@@ -44,11 +46,12 @@
 <ul>
 	{#each songs as f (idOf(f))}
 		{@const playing = $player.id === idOf(f) && $player.playing}
+		{@const preparing = $player.id === idOf(f) && $player.preparing}
 		<li>
 			<span class="title">{f.title} <small>{f.path}</small></span>
 			{#if !f.root}<BaseBadge>{afe.t('music.fromChat')}</BaseBadge>{/if}
-			<BaseButton size="sm" icon={playing ? 'square' : 'play'} onclick={() => toggle(f)}>
-				{playing ? afe.t('music.stop') : afe.t('music.play')}
+			<BaseButton size="sm" icon={playing || preparing ? 'square' : 'play'} onclick={() => toggle(f)}>
+				{afe.t(preparing ? 'music.preparing' : playing ? 'music.stop' : 'music.play')}
 			</BaseButton>
 			{#if onopen}
 				<BaseButton size="sm" variant="secondary" onclick={() => onopen(f)}>{afe.t('music.edit')}</BaseButton>
